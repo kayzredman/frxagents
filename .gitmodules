@@ -1,0 +1,3 @@
+[submodule "infra/mt5-httpapi"]
+	path = infra/mt5-httpapi
+	url = https://github.com/psyb0t/mt5-httpapi.git

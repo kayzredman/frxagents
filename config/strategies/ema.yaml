@@ -1,0 +1,3 @@
+default:
+  fast_period: 20
+  slow_period: 50

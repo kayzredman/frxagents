@@ -1,0 +1,35 @@
+# Demo symbol profile — curated for soak (not live).
+# enabled: true symbols are traded when listed in ACTIVE_SYMBOLS (.env).
+# Supervisor syncs full MT5 catalog; this file sets spread limits + enable flags.
+
+defaults:
+  max_spread: 80
+
+active:
+  - name: XAUUSDm
+    asset_class: metals
+    max_spread: 300
+    enabled: true
+  - name: EURUSDm
+    asset_class: forex
+    max_spread: 30
+    enabled: true
+
+candidates:
+  - name: USDGHSm
+    asset_class: forex
+    max_spread: 800
+    enabled: false
+    note: Enable after confirming symbol exists in MT5 Market Watch
+  - name: GBPUSDm
+    asset_class: forex
+    max_spread: 40
+    enabled: false
+  - name: US30m
+    asset_class: indices
+    max_spread: 250
+    enabled: false
+  - name: BTCUSDm
+    asset_class: crypto
+    max_spread: 5000
+    enabled: false

@@ -1,0 +1,14 @@
+[
+  {
+    "event": "NFP",
+    "time": "2026-08-07T12:30:00Z",
+    "impact": "high",
+    "symbols": ["XAUUSDm", "EURUSDm"]
+  },
+  {
+    "event": "FOMC",
+    "time": "2026-09-17T18:00:00Z",
+    "impact": "high",
+    "symbols": ["XAUUSDm", "EURUSDm", "US30m"]
+  }
+]

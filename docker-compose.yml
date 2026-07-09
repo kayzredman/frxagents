@@ -1,0 +1,198 @@
+x-common-env: &common-env
+  TRADING_MODE: ${TRADING_MODE:-demo}
+  MT5_API_URL: http://nginx/exness/demo
+  MT5_API_TOKEN: ${MT5_API_TOKEN}
+  ACTIVE_SYMBOLS: ${ACTIVE_SYMBOLS:-XAUUSDm,EURUSDm}
+  PRIMARY_TIMEFRAME: ${PRIMARY_TIMEFRAME:-M5}
+  MAGIC_NUMBER: ${MAGIC_NUMBER:-20260709}
+  REDIS_URL: redis://redis:6379/0
+  DATABASE_URL: postgresql://frx:${POSTGRES_PASSWORD:-frx}@postgres:5432/frxagents
+  GIT_COMMIT: ${GIT_COMMIT:-dev}
+  IMAGE_TAG: ${IMAGE_TAG:-local}
+
+x-app: &app
+  build: .
+  image: frxagents:local
+  env_file: .env
+  environment:
+    <<: *common-env
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  depends_on:
+    redis:
+      condition: service_healthy
+    postgres:
+      condition: service_healthy
+  networks:
+    - frx_net
+    - mt5_net
+
+x-agent-health: &agent-health
+  interval: 90s
+  timeout: 10s
+  retries: 3
+  start_period: 120s
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - frx_net
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: frx
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-frx}
+      POSTGRES_DB: frxagents
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/migrations/001_initial.sql:/docker-entrypoint-initdb.d/001_initial.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U frx -d frxagents"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - frx_net
+
+  watchdog:
+    <<: *app
+    command: python -m services.watchdog.main
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      SERVICE_NAME: watchdog
+    healthcheck:
+      <<: *agent-health
+      test: ["CMD", "python", "scripts/agent_healthcheck.py"]
+
+  supervisor:
+    <<: *app
+    command: python -m services.supervisor.main
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      SERVICE_NAME: supervisor
+    healthcheck:
+      <<: *agent-health
+      test: ["CMD", "python", "scripts/agent_healthcheck.py"]
+
+  trader:
+    <<: *app
+    command: python -m services.trader.main
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      SERVICE_NAME: trader
+    healthcheck:
+      <<: *agent-health
+      test: ["CMD", "python", "scripts/agent_healthcheck.py"]
+
+  reconciliation:
+    <<: *app
+    command: python -m services.reconciliation.main
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      SERVICE_NAME: reconciliation
+    healthcheck:
+      <<: *agent-health
+      test: ["CMD", "python", "scripts/agent_healthcheck.py"]
+
+  api:
+    <<: *app
+    command: uvicorn services.backend_api.main:app --host 0.0.0.0 --port 8502
+    ports:
+      - "8502:8502"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8502/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  dashboard:
+    <<: *app
+    command: streamlit run services/dashboard/app.py --server.port=8501 --server.address=0.0.0.0
+    ports:
+      - "8501:8501"
+    environment:
+      <<: *common-env
+      API_URL: http://api:8502
+      DASHBOARD_REFRESH_SEC: ${DASHBOARD_REFRESH_SEC:-10}
+    restart: unless-stopped
+
+  desk:
+    build: ./ui/desk
+    image: frxagents-desk:local
+    ports:
+      - "8503:80"
+    depends_on:
+      - api
+    networks:
+      - frx_net
+    restart: unless-stopped
+
+  analytics:
+    <<: *app
+    command: python -m services.analytics.scheduler
+    restart: unless-stopped
+
+  alerter:
+    <<: *app
+    command: python -m services.alerter.main
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.55.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+    volumes:
+      - ./config/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - frx_net
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-frx}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./config/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - frx_net
+    restart: unless-stopped
+
+networks:
+  frx_net:
+    driver: bridge
+  mt5_net:
+    external: true
+    name: mt5-httpapi_default
+
+volumes:
+  redis_data:
+  postgres_data:
+  prometheus_data:
+  grafana_data:

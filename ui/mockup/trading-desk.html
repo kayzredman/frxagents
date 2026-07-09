@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>frxagents — trading desk (mockup)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --surface: #141820;
+      --surface-2: #1a1f2a;
+      --border: #2a3142;
+      --text: #e8ecf4;
+      --muted: #8b95a8;
+      --green: #3dd68c;
+      --red: #f56565;
+      --amber: #f6ad55;
+      --blue: #63b3ed;
+      --demo: #4299e1;
+      --live: #ed8936;
+      --radius: 10px;
+      --font: "IBM Plex Sans", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    html { height: 100%; }
+
+    [data-theme="light"] {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef1f7;
+      --border: #d8dee9;
+      --text: #1a202c;
+      --muted: #64748b;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .badge.demo { background: rgba(66, 153, 225, 0.2); color: var(--demo); border: 1px solid rgba(66, 153, 225, 0.4); }
+    .badge.live { background: rgba(237, 137, 54, 0.2); color: var(--live); border: 1px solid rgba(237, 137, 54, 0.4); }
+    .badge.halt { background: rgba(245, 101, 101, 0.2); color: var(--red); border: 1px solid rgba(245, 101, 101, 0.5); }
+
+    .metrics {
+      display: flex;
+      gap: 28px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+
+    .metrics dt { color: var(--muted); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .metrics dd { font-weight: 600; margin-top: 2px; }
+    .metrics .pos { color: var(--green); }
+    .metrics .neg { color: var(--red); }
+
+    .panic {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .utils {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 8px;
+      padding-left: 12px;
+      border-left: 1px solid var(--border);
+    }
+
+    .btn.icon-btn {
+      padding: 8px 10px;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .menu-wrap { position: relative; }
+
+    .menu-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 280px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      z-index: 200;
+      overflow: hidden;
+    }
+
+    .menu-dropdown.open { display: block; }
+
+    .theme-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .theme-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 4px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.7rem;
+      cursor: pointer;
+      font-family: var(--font);
+    }
+
+    .theme-btn:hover { background: var(--surface-2); color: var(--text); }
+    .theme-btn.active {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .theme-btn svg { width: 18px; height: 18px; }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 10px 14px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-family: var(--font);
+      cursor: pointer;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .menu-item:hover { background: var(--surface-2); }
+    .menu-item:last-of-type { border-bottom: none; }
+
+    .menu-item kbd {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .toggle {
+      width: 36px;
+      height: 20px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle.on { background: rgba(61, 214, 140, 0.35); border-color: var(--green); }
+    .toggle::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .toggle.on::after { transform: translateX(16px); background: var(--green); }
+
+    .menu-footer {
+      padding: 10px 14px;
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn {
+      font-family: var(--font);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover { background: #222836; border-color: #3d4660; }
+    .btn.danger { background: rgba(245, 101, 101, 0.15); border-color: var(--red); color: var(--red); }
+    .btn.danger:hover { background: rgba(245, 101, 101, 0.28); }
+    .btn.primary { background: rgba(61, 214, 140, 0.12); border-color: var(--green); color: var(--green); }
+
+    /* ── Layout ── */
+    .desk {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 10px;
+      padding: 10px 16px 12px;
+      flex: 1;
+      min-height: 0;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .chart-panel {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .symbol-tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .symbol-tabs button {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .symbol-tabs button.active {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .chart-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.75rem;
+    }
+
+    .pill {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.7rem;
+    }
+
+    .pill.ranging { background: rgba(99, 179, 237, 0.15); color: var(--blue); }
+    .pill.signal { background: rgba(246, 173, 85, 0.15); color: var(--amber); }
+
+    /* Mock chart area */
+    .chart-body {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background: linear-gradient(180deg, #0f1218 0%, #0c0e12 100%);
+    }
+
+    [data-theme="light"] .chart-body {
+      background: linear-gradient(180deg, #eef1f7 0%, #f5f7fb 100%);
+    }
+
+    .chart-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(42, 49, 66, 0.4) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(42, 49, 66, 0.4) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: 0.5;
+    }
+
+    .sr-line {
+      position: absolute;
+      left: 0;
+      right: 72px;
+      height: 1px;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .sr-line span {
+      position: absolute;
+      right: -68px;
+      white-space: nowrap;
+    }
+
+    .sr-line.resistance { border-top: 1px dashed rgba(245, 101, 101, 0.7); color: var(--red); }
+    .sr-line.support { border-top: 1px dashed rgba(61, 214, 140, 0.7); color: var(--green); }
+    .sr-line.pivot { border-top: 1px dotted rgba(246, 173, 85, 0.8); color: var(--amber); }
+    .sr-line.bid { border-top: 2px solid var(--blue); color: var(--blue); }
+
+    .candles {
+      position: absolute;
+      bottom: 48px;
+      left: 24px;
+      right: 80px;
+      height: 280px;
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+    }
+
+    .candle {
+      flex: 1;
+      max-width: 8px;
+      border-radius: 1px;
+      position: relative;
+    }
+
+    .candle .wick {
+      position: absolute;
+      left: 50%;
+      width: 1px;
+      transform: translateX(-50%);
+      background: currentColor;
+    }
+
+    .candle .body {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-radius: 1px;
+    }
+
+    .candle.up { color: var(--green); }
+    .candle.down { color: var(--red); }
+
+    .chart-footer {
+      padding: 8px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ── Right rail ── */
+    .rail {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      flex-shrink: 0;
+    }
+
+    .card.compact-feed { flex: 1; min-height: 80px; display: flex; flex-direction: column; }
+    .card.compact-feed .feed { flex: 1; max-height: none; }
+
+    .card h2 {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .agents {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .agent {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot.green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.yellow { background: var(--amber); }
+    .dot.red { background: var(--red); }
+
+    .gates .progress {
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .gates .progress-fill {
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      border-radius: 3px;
+    }
+
+    .gate-list { list-style: none; font-size: 0.75rem; }
+    .gate-list li { padding: 4px 0; display: flex; gap: 8px; }
+    .gate-list .ok { color: var(--green); }
+    .gate-list .no { color: var(--muted); }
+
+    .position-card {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      background: var(--surface-2);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .position-card .row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+
+    .position-card .buy { color: var(--green); font-weight: 600; }
+
+    .approve-card {
+      background: rgba(246, 173, 85, 0.08);
+      border: 1px solid rgba(246, 173, 85, 0.3);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 0.75rem;
+    }
+
+    .approve-card .actions { display: flex; gap: 6px; margin-top: 8px; }
+
+    .feed {
+      overflow-y: auto;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+    }
+
+    .feed table { width: 100%; border-collapse: collapse; }
+    .feed th { text-align: left; color: var(--muted); font-weight: 500; padding: 4px 6px 4px 0; }
+    .feed td { padding: 5px 6px 5px 0; border-top: 1px solid var(--border); }
+    .feed .hold { color: var(--muted); }
+    .feed .veto { color: var(--red); }
+
+    .mockup-banner { display: none; }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+
+    @media (max-width: 1100px) {
+      .desk { grid-template-columns: 1fr; }
+      .chart-panel { grid-row: auto; }
+      .metrics { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>frxagents</h1>
+      <span class="badge demo">Demo</span>
+      <span class="badge" style="background:transparent;border-color:var(--border);color:var(--muted)">trading allowed</span>
+    </div>
+
+    <dl class="metrics">
+      <div><dt>Balance</dt><dd>$10,999.55</dd></div>
+      <div><dt>Equity</dt><dd>$10,999.55</dd></div>
+      <div><dt>Daily PnL</dt><dd class="pos">+$12.40</dd></div>
+      <div><dt>MT5</dt><dd style="color:var(--green)">OK</dd></div>
+      <div><dt>Tick</dt><dd>2s</dd></div>
+    </dl>
+
+    <div class="topbar-right">
+      <div class="panic">
+        <button class="btn danger" type="button">Halt</button>
+        <button class="btn" type="button">Clear halt</button>
+        <button class="btn" type="button">Close all</button>
+      </div>
+      <div class="utils">
+        <div class="menu-wrap">
+          <button class="btn icon-btn" type="button" id="menuBtn" aria-label="Settings">⋮</button>
+          <div class="menu-dropdown" id="menuDropdown">
+            <div class="theme-row">
+              <button class="theme-btn" type="button" data-theme="system" title="System">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>
+                System
+              </button>
+              <button class="theme-btn" type="button" data-theme="light" title="Light">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                Light
+              </button>
+              <button class="theme-btn active" type="button" data-theme="dark" title="Dark">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                Dark
+              </button>
+            </div>
+            <button class="menu-item" type="button" id="btnRerun">Rerun <kbd>R</kbd></button>
+            <button class="menu-item" type="button" id="btnAutoRow">
+              <span>Auto rerun</span>
+              <span class="toggle on" id="autoToggle" role="switch" aria-checked="true"></span>
+            </button>
+            <button class="menu-item" type="button" id="btnClearCache">Clear cache <kbd>C</kbd></button>
+            <button class="menu-item" type="button" id="btnPrint">Print</button>
+            <button class="menu-item" type="button" id="btnRecord">Record screen</button>
+            <div class="menu-footer">frxagents desk · mockup v1</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="desk">
+    <!-- Chart column -->
+    <section class="chart-panel">
+      <div class="chart-header">
+        <div class="symbol-tabs">
+          <button class="active" type="button">XAUUSDm</button>
+          <button type="button">EURUSDm</button>
+        </div>
+        <div class="chart-meta">
+          <span>M5</span>
+          <span class="pill ranging">RANGING</span>
+          <span class="pill signal">Last: HOLD · sr_bounce</span>
+        </div>
+      </div>
+
+      <div class="chart-body">
+        <div class="chart-grid"></div>
+
+        <!-- S/R levels (sample positions %) -->
+        <div class="sr-line resistance" style="top: 12%"><span>R 4202</span></div>
+        <div class="sr-line resistance" style="top: 22%"><span>R 4180</span></div>
+        <div class="sr-line resistance" style="top: 38%"><span>R 4114</span></div>
+        <div class="sr-line bid" style="top: 42%"><span>bid 4126.59</span></div>
+        <div class="sr-line pivot" style="top: 58%"><span>P 4055</span></div>
+        <div class="sr-line support" style="top: 72%"><span>S 4021</span></div>
+        <div class="sr-line support" style="top: 88%"><span>S 3985</span></div>
+
+        <!-- Decorative candles -->
+        <div class="candles" id="candles"></div>
+      </div>
+
+      <div class="chart-footer">
+        <span>Reconciliation: OK · <span id="autoLabel">Auto rerun 10s</span></span>
+        <span id="clock">--:--:-- UTC</span>
+      </div>
+    </section>
+
+    <!-- Right rail -->
+    <aside class="rail">
+      <div class="card">
+        <h2>Agents</h2>
+        <div class="agents">
+          <div class="agent"><span class="dot green"></span> watchdog</div>
+          <div class="agent"><span class="dot green"></span> supervisor</div>
+          <div class="agent"><span class="dot green"></span> trader</div>
+          <div class="agent"><span class="dot green"></span> reconciliation</div>
+        </div>
+      </div>
+
+      <div class="card gates">
+        <h2>Promotion · 3/6</h2>
+        <div class="progress"><div class="progress-fill"></div></div>
+        <ul class="gate-list">
+          <li><span class="no">⬜</span> ≥ 30 trades</li>
+          <li><span class="no">⬜</span> Profit factor ≥ 1.2</li>
+          <li><span class="ok">✓</span> Max DD ≤ 8%</li>
+          <li><span class="no">⬜</span> 7d reconciliation OK</li>
+          <li><span class="ok">✓</span> MT5 healthy</li>
+          <li><span class="ok">✓</span> Not halted</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Bot positions</h2>
+        <p style="font-size:0.75rem;color:var(--muted)">No open positions</p>
+        <!-- Example when position open:
+        <div class="position-card">
+          <div class="row"><span class="buy">BUY XAUUSDm</span><span>0.01 lots</span></div>
+          <div class="row"><span>Entry</span><span>4124.10</span></div>
+          <div class="row"><span>SL / TP</span><span>4118.00 / 4136.00</span></div>
+          <div class="row"><span>PnL</span><span class="pos">+$2.49</span></div>
+        </div>
+        -->
+      </div>
+
+      <div class="card">
+        <h2>Approve queue</h2>
+        <p style="font-size:0.75rem;color:var(--muted)">Empty (manual mode off)</p>
+        <!-- Live week 1 example:
+        <div class="approve-card">
+          <strong>BUY XAUUSDm</strong> · sr_bounce · 0.01 lots
+          <div class="actions">
+            <button class="btn primary" type="button">Approve</button>
+            <button class="btn" type="button">Reject</button>
+          </div>
+        </div>
+        -->
+      </div>
+
+      <div class="card compact-feed">
+        <h2>Decision feed</h2>
+        <div class="feed">
+          <table>
+            <thead>
+              <tr><th>Time</th><th>Sym</th><th>Signal</th><th>Risk</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>19:10</td><td>EUR</td><td class="hold">HOLD</td><td>—</td></tr>
+              <tr><td>19:10</td><td>EUR</td><td class="hold">HOLD</td><td>shadow</td></tr>
+              <tr><td>19:05</td><td>XAU</td><td class="hold">HOLD</td><td>—</td></tr>
+              <tr><td>19:00</td><td>XAU</td><td class="veto">SELL</td><td>spread</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+</div>
+
+  <script>
+    const menuBtn = document.getElementById("menuBtn");
+    const menuDropdown = document.getElementById("menuDropdown");
+    const autoToggle = document.getElementById("autoToggle");
+    const clockEl = document.getElementById("clock");
+    const autoLabel = document.getElementById("autoLabel");
+    let autoRerun = true;
+    let rerunTimer = null;
+
+    menuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      menuDropdown.classList.toggle("open");
+    });
+
+    document.addEventListener("click", () => menuDropdown.classList.remove("open"));
+    menuDropdown.addEventListener("click", (e) => e.stopPropagation());
+
+    function applyTheme(mode) {
+      const root = document.documentElement;
+      if (mode === "system") {
+        const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        root.setAttribute("data-theme", dark ? "dark" : "light");
+      } else if (mode === "light") {
+        root.setAttribute("data-theme", "light");
+      } else {
+        root.removeAttribute("data-theme");
+      }
+      document.querySelectorAll(".theme-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.theme === mode);
+      });
+      localStorage.setItem("frx-theme", mode);
+    }
+
+    document.querySelectorAll(".theme-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyTheme(btn.dataset.theme));
+    });
+
+    applyTheme(localStorage.getItem("frx-theme") || "dark");
+
+    function updateClock() {
+      const now = new Date();
+      clockEl.textContent = now.toISOString().slice(11, 19) + " UTC";
+    }
+
+    function regenCandles() {
+      const el = document.getElementById("candles");
+      el.innerHTML = "";
+      const n = 48;
+      for (let i = 0; i < n; i++) {
+        const up = Math.random() > 0.48;
+        const h = 20 + Math.random() * 80;
+        const body = 8 + Math.random() * 24;
+        const c = document.createElement("div");
+        c.className = "candle " + (up ? "up" : "down");
+        c.style.height = h + "px";
+        c.innerHTML =
+          '<div class="wick" style="top:-' + (h * 0.2) + 'px;height:' + (h * 1.2) + 'px"></div>' +
+          '<div class="body" style="bottom:0;height:' + body + 'px;background:currentColor"></div>';
+        el.appendChild(c);
+      }
+    }
+
+    function rerun() {
+      updateClock();
+      regenCandles();
+    }
+
+    function setAutoRerun(on) {
+      autoRerun = on;
+      autoToggle.classList.toggle("on", on);
+      autoToggle.setAttribute("aria-checked", on ? "true" : "false");
+      autoLabel.textContent = on ? "Auto rerun 10s" : "Auto rerun off";
+      if (rerunTimer) clearInterval(rerunTimer);
+      if (on) rerunTimer = setInterval(rerun, 10000);
+      localStorage.setItem("frx-auto-rerun", on ? "1" : "0");
+    }
+
+    document.getElementById("btnRerun").addEventListener("click", () => { rerun(); menuDropdown.classList.remove("open"); });
+    document.getElementById("btnAutoRow").addEventListener("click", () => setAutoRerun(!autoRerun));
+    document.getElementById("btnClearCache").addEventListener("click", () => {
+      localStorage.removeItem("frx-cache-demo");
+      alert("Cache cleared (mockup)");
+      menuDropdown.classList.remove("open");
+    });
+    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+    document.getElementById("btnRecord").addEventListener("click", () => {
+      alert("Screen recording requires browser permission (not wired in mockup)");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target.matches("input, textarea")) return;
+      if (e.key === "r" || e.key === "R") rerun();
+      if (e.key === "c" || e.key === "C") document.getElementById("btnClearCache").click();
+    });
+
+    setAutoRerun(localStorage.getItem("frx-auto-rerun") !== "0");
+    rerun();
+  </script>
+</body>
+</html>

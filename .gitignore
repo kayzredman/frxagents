@@ -1,0 +1,26 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+!*.env.example
+!config/live.env.example
+infra/mt5-httpapi/config/config.yaml
+infra/mt5-httpapi/mt5installers/*.exe
+infra/mt5-httpapi/data/
+infra/mt5-httpapi/.data/
+infra/mt5-httpapi/docker-compose.yml
+infra/mt5-httpapi/run.log
+
+# Data and runtime
+data/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/

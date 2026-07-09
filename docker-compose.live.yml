@@ -1,0 +1,42 @@
+# Live trading overrides — use: docker compose -f docker-compose.yml -f docker-compose.live.yml up -d
+# Requires .env.live (see config/live.env.example) and LIVE_CONFIRM=yes
+
+x-live-env: &live-env
+  TRADING_MODE: live
+  LIVE_STACK_ACTIVE: "true"
+  MT5_API_URL: http://nginx/exness/live
+  ACTIVE_SYMBOLS: XAUUSDm
+  MAGIC_NUMBER: ${LIVE_MAGIC_NUMBER:-20260710}
+  MANUAL_APPROVE: "true"
+  AUTO_TRADE: "true"
+  SHADOW_MODE: "false"
+  MAX_DAILY_LOSS_PCT: ${LIVE_MAX_DAILY_LOSS_PCT:-2}
+  MAX_ACCOUNT_DRAWDOWN_PCT: ${LIVE_MAX_DRAWDOWN_PCT:-8}
+  MAX_POSITIONS: "1"
+  LOSS_STREAK_LIMIT: ${LIVE_LOSS_STREAK_LIMIT:-2}
+  LOSS_COOLDOWN_HOURS: ${LIVE_LOSS_COOLDOWN_HOURS:-48}
+
+services:
+  watchdog:
+    environment:
+      <<: *live-env
+
+  supervisor:
+    environment:
+      <<: *live-env
+
+  trader:
+    environment:
+      <<: *live-env
+
+  reconciliation:
+    environment:
+      <<: *live-env
+
+  api:
+    environment:
+      <<: *live-env
+
+  dashboard:
+    environment:
+      <<: *live-env

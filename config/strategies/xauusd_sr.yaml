@@ -1,0 +1,17 @@
+XAUUSDm:
+  resistance: [4202, 4180, 4114]
+  pivot: 4055
+  support: [4021, 3985]
+  tolerance_atr_mult: 0.5
+  min_bounce_candles: 2
+
+EURUSDm:
+  resistance: [1.0950, 1.0900]
+  pivot: 1.0850
+  support: [1.0800, 1.0750]
+  tolerance_atr_mult: 0.4
+  min_bounce_candles: 2
+
+default:
+  tolerance_atr_mult: 0.5
+  min_bounce_candles: 2
