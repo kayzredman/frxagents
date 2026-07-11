@@ -113,3 +113,54 @@ export const GATE_LABELS: Record<string, string> = {
   mt5_healthy: 'MT5 healthy',
   not_halted: 'Not halted',
 }
+
+export type ReportSummary = {
+  closed_pnl: number
+  equity_start: number | null
+  equity_end: number | null
+  equity_change: number | null
+  trades: number
+  wins: number
+  losses: number
+  win_rate_pct: number
+  profit_factor: number | null
+  max_drawdown_pct: number
+}
+
+export type ReportBreakdownRow = {
+  name: string
+  trades: number
+  wins: number
+  win_rate_pct: number
+  net_pnl: number
+  avg_hold_min: number
+}
+
+export type ReportTrade = {
+  ts: string
+  symbol: string
+  strategy: string
+  regime: string
+  outcome: string
+  pnl: number
+  exit_reason: string | null
+  hold_min: number
+}
+
+export type ReportPayload = {
+  period: { days: number; from: string; to: string }
+  summary: ReportSummary
+  daily_pnl: Array<{ day: string; pnl: number }>
+  equity_series: Array<{ day: string; equity: number }>
+  by_strategy: ReportBreakdownRow[]
+  by_symbol: ReportBreakdownRow[]
+  signal_funnel: {
+    holds: number
+    signals: number
+    approved: number
+    vetoed: number
+    top_vetoes: Array<{ reason: string; count: number }>
+  }
+  trades: ReportTrade[]
+  reconciliation: { ok_days: number; drift_days: number }
+}

@@ -41,6 +41,7 @@ export function DeskShell({
               Monitor
             </NavLink>
             <NavLink to="/health">Health</NavLink>
+            <NavLink to="/report">Report</NavLink>
           </nav>
           <span className={`badge ${mode === 'LIVE' ? 'live' : 'demo'}`}>{mode}</span>
           {halted ? (

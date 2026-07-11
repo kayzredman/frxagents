@@ -20,6 +20,7 @@ import {
 } from './hooks/useNotifications'
 import { HealthPage } from './pages/HealthPage'
 import { MonitorPage } from './pages/MonitorPage'
+import { ReportPage } from './pages/ReportPage'
 import type { Credentials } from './types'
 
 export default function App() {
@@ -167,6 +168,7 @@ export default function App() {
           >
             <Route index element={<MonitorPage />} />
             <Route path="health" element={<HealthPage />} />
+            <Route path="report" element={<ReportPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

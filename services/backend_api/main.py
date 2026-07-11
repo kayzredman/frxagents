@@ -20,6 +20,7 @@ from core.db import connect
 from core.assessment import build_assessment
 from core.promotion import compute_promotion
 from core.symbol_registry import list_registry, load_symbol_profile, sync_registry_from_mt5
+from core.report import build_report
 from core.trails import build_trails
 from services.reconciliation.outcomes import soak_metrics
 from services.observability.alerts import publish_alert_sync
@@ -278,6 +279,12 @@ def chart_data(symbol: str, count: int = 150, _: None = Depends(auth)) -> dict[s
     if symbol not in get_settings().symbols:
         raise HTTPException(status_code=404, detail="symbol not active")
     return fetch_chart_payload(symbol, min(count, 500))
+
+
+@app.get("/report")
+def report(days: int = 30, _: None = Depends(auth)) -> dict[str, Any]:
+    with connect(get_settings()) as conn:
+        return build_report(conn, days=min(max(days, 1), 365))
 
 
 @app.get("/pnl/daily")
