@@ -20,6 +20,7 @@ from core.db import connect
 from core.assessment import build_assessment
 from core.promotion import compute_promotion
 from core.symbol_registry import list_registry, load_symbol_profile, sync_registry_from_mt5
+from core.trails import build_trails
 from services.reconciliation.outcomes import soak_metrics
 from services.observability.alerts import publish_alert_sync
 from core.halt import clear_halt, engage_manual_halt
@@ -163,6 +164,13 @@ def symbols_sync(_: None = Depends(auth)) -> dict[str, Any]:
         return {"status": "ok", **counts}
     finally:
         client.close()
+
+
+@app.get("/trails")
+def bot_trails(limit: int = 40, _: None = Depends(auth)) -> list[dict[str, Any]]:
+    """Live agent trail — narrative feed from decisions and key events."""
+    with connect(get_settings()) as conn:
+        return build_trails(conn, limit=min(limit, 100))
 
 
 @app.get("/decisions")

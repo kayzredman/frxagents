@@ -19,6 +19,16 @@ export type Account = {
   [key: string]: unknown
 }
 
+export type TrailEntry = {
+  id: string
+  ts: string
+  agent: string
+  symbol: string | null
+  kind: string
+  message: string
+  tone: 'neutral' | 'veto' | 'signal' | 'execute' | 'alert'
+}
+
 export type Assessment = Promotion & {
   verdict: 'soak_early' | 'soak_in_progress' | 'ready_for_human_review'
   live_promotion_blocked: boolean

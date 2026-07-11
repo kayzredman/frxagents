@@ -97,6 +97,13 @@ def sync_deals(
     return recorded
 
 
+def utc_day_start_ts(now: datetime | None = None) -> int:
+    """Unix timestamp for 00:00:00 UTC on the given day (default: today)."""
+    now = now or datetime.now(timezone.utc)
+    day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    return int(day_start.timestamp())
+
+
 def db_pnl_today(conn: psycopg.Connection) -> float:
     with conn.cursor() as cur:
         cur.execute(
@@ -110,9 +117,16 @@ def db_pnl_today(conn: psycopg.Connection) -> float:
         return float(row["total"] if row else 0)
 
 
-def api_pnl_from_deals(deals: list[dict[str, Any]], magic: int) -> float:
+def api_pnl_from_deals(
+    deals: list[dict[str, Any]],
+    magic: int,
+    *,
+    since_ts: int | None = None,
+) -> float:
     total = 0.0
     for deal in deals:
+        if since_ts is not None and int(deal.get("time", 0)) < since_ts:
+            continue
         if int(deal.get("magic", 0)) != magic:
             continue
         entry = int(deal.get("entry", -1))

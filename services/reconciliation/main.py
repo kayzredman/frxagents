@@ -27,6 +27,7 @@ from services.reconciliation.outcomes import (
     save_reconciliation,
     soak_metrics,
     sync_deals,
+    utc_day_start_ts,
 )
 
 log = structlog.get_logger()
@@ -71,7 +72,12 @@ async def run() -> None:
                             cooldown_sec=cooldown_sec,
                         )
 
-                    api_pnl = api_pnl_from_deals(deals, settings.magic_number)
+                    day_start = utc_day_start_ts()
+                    api_pnl = api_pnl_from_deals(
+                        deals,
+                        settings.magic_number,
+                        since_ts=day_start,
+                    )
                     db_pnl = db_pnl_today(conn)
                     delta = abs(api_pnl - db_pnl)
                     tol = settings.reconciliation_drift_tolerance

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>frxagents · Report (mockup)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --surface: #141820;
+      --surface-2: #1a1f2a;
+      --border: #2a3142;
+      --text: #e8ecf4;
+      --muted: #8b95a8;
+      --green: #3dd68c;
+      --red: #f56565;
+      --amber: #f6ad55;
+      --blue: #63b3ed;
+      --demo: #4299e1;
+      --radius: 10px;
+      --font: "IBM Plex Sans", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
+
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .nav a.active { color: var(--text); background: var(--surface-2); font-weight: 600; }
+
+    .badge {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .badge.demo { background: rgba(66, 153, 225, 0.2); color: var(--demo); border: 1px solid rgba(66, 153, 225, 0.4); }
+    .badge.halt { background: rgba(245, 101, 101, 0.2); color: var(--red); border: 1px solid rgba(245, 101, 101, 0.5); }
+
+    .topbar-metrics {
+      display: flex;
+      gap: 20px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+
+    .page { padding: 20px; max-width: 1400px; margin: 0 auto; }
+
+    .page-header { margin-bottom: 16px; }
+    .page-header h2 { font-size: 1.25rem; margin-bottom: 4px; }
+    .page-header p { color: var(--muted); font-size: 0.85rem; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .pills { display: flex; gap: 6px; }
+    .pill {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-family: var(--font);
+    }
+    .pill.active { background: var(--surface-2); color: var(--text); border-color: var(--blue); }
+
+    .range-label { color: var(--muted); font-size: 0.85rem; }
+    .toolbar .spacer { flex: 1; }
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 600px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .kpi .value { font-size: 1.35rem; font-weight: 600; font-family: var(--mono); }
+    .kpi .label { font-size: 0.75rem; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .value.info { color: var(--blue); }
+
+    .callout {
+      background: rgba(99, 179, 237, 0.08);
+      border: 1px solid rgba(99, 179, 237, 0.25);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+    .callout strong { display: block; margin-bottom: 4px; color: var(--blue); }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) { .chart-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .card-header .meta { color: var(--muted); font-weight: 400; }
+    .card-body { padding: 14px; }
+
+    .chart-caption { font-size: 0.7rem; color: var(--muted); margin-top: 8px; }
+
+    svg.chart { width: 100%; height: 180px; display: block; }
+    .chart-line { fill: none; stroke-width: 2; }
+    .chart-area { opacity: 0.15; }
+    .chart-grid-line { stroke: var(--border); stroke-width: 1; }
+    .chart-label { fill: var(--muted); font-size: 10px; font-family: var(--mono); }
+    .ref-line { stroke: var(--amber); stroke-width: 1; stroke-dasharray: 4 3; }
+
+    .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding-top: 8px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+    .bar { width: 100%; max-width: 36px; border-radius: 4px 4px 0 0; min-height: 2px; background: var(--green); }
+    .bar-label { font-size: 0.65rem; color: var(--muted); font-family: var(--mono); }
+
+    h3 { font-size: 1rem; margin-bottom: 12px; }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 800px) { .split-grid { grid-template-columns: 1fr; } }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    td.num, th.num { text-align: right; font-family: var(--mono); }
+    tr.win td:first-child::before,
+    tr.loss td:first-child::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    tr.win td:first-child::before { background: var(--green); }
+    tr.loss td:first-child::before { background: var(--red); }
+
+    .funnel {
+      background: var(--surface-2);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+    .funnel-stats { margin-bottom: 12px; }
+    .veto-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin: 8px 0; }
+    .veto-seg:nth-child(1) { background: var(--blue); }
+    .veto-seg:nth-child(2) { background: var(--amber); }
+    .veto-seg:nth-child(3) { background: var(--red); }
+    .veto-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr; } }
+
+    .footer-note { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+    .status-row { display: flex; gap: 8px; font-size: 0.85rem; margin-bottom: 4px; }
+    .status-row .k { color: var(--muted); min-width: 64px; }
+
+    .mockup-tag {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.75rem;
+      padding-bottom: 32px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>frxagents</h1>
+      <nav class="nav">
+        <a href="#">Monitor</a>
+        <a href="#">Health</a>
+        <a href="#" class="active">Report</a>
+      </nav>
+      <span class="badge demo">Demo</span>
+      <span class="badge halt">Halt</span>
+    </div>
+    <div class="topbar-metrics">
+      <span>Bal $11,060.37</span>
+      <span>Eq $11,060.37</span>
+      <span class="pos">Daily +$0.00</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-header">
+      <h2>Report</h2>
+      <p>Bot performance and account analytics</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="pills">
+        <button type="button" class="pill active" data-period="7d">7d</button>
+        <button type="button" class="pill" data-period="30d">30d</button>
+        <button type="button" class="pill" data-period="90d">90d</button>
+      </div>
+      <span class="range-label" id="range-label">Jul 4 – Jul 11, 2026 UTC</span>
+      <span class="spacer"></span>
+      <button type="button" class="btn-secondary" disabled>Export CSV</button>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi"><div class="value pos">+$60.82</div><div class="label">Closed-trade PnL</div></div>
+      <div class="kpi"><div class="value pos">+$60.82</div><div class="label">Equity change</div></div>
+      <div class="kpi"><div class="value">50%</div><div class="label">Win rate</div></div>
+      <div class="kpi"><div class="value pos">1.58</div><div class="label">Profit factor</div></div>
+      <div class="kpi"><div class="value">4</div><div class="label">Trades closed</div></div>
+      <div class="kpi"><div class="value info">1.84%</div><div class="label">Max drawdown</div></div>
+    </section>
+
+    <div class="callout">
+      <strong>Two PnL numbers</strong>
+      Closed-trade PnL sums realized exits. Equity change includes mark-to-market on open positions.
+      They diverge when trades span midnight or positions are still open.
+    </div>
+
+    <section class="chart-grid">
+      <div class="card">
+        <div class="card-header">Cumulative closed PnL <span class="meta">USD · cumulative</span></div>
+        <div class="card-body">
+          <svg class="chart" viewBox="0 0 400 180" id="chart-cumulative" aria-label="Cumulative closed PnL"></svg>
+          <div class="chart-caption">Source: trade_outcomes · period 7d</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">Daily closed PnL <span class="meta">USD · per day</span></div>
+        <div class="card-body">
+          <div class="bar-chart" id="chart-daily"></div>
+          <div class="chart-caption">Source: trade_outcomes</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">Equity curve <span class="meta">USD</span></div>
+        <div class="card-body">
+          <svg class="chart" viewBox="0 0 400 180" id="chart-equity" aria-label="Equity curve"></svg>
+          <div class="chart-caption">Source: account_snapshots · daily close equity</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">Drawdown from peak <span class="meta">%</span></div>
+        <div class="card-body">
+          <svg class="chart" viewBox="0 0 400 180" id="chart-drawdown" aria-label="Drawdown from peak"></svg>
+          <div class="chart-caption">Source: account_snapshots · 8% line = soak gate</div>
+        </div>
+      </div>
+    </section>
+
+    <h3>Bot breakdown</h3>
+    <div class="split-grid">
+      <div>
+        <p style="font-weight:600;margin-bottom:8px;font-size:0.85rem">By strategy</p>
+        <table>
+          <thead><tr><th>Strategy</th><th class="num">Trades</th><th class="num">Win%</th><th class="num">Net PnL</th><th class="num">Avg hold</th></tr></thead>
+          <tbody>
+            <tr><td>ema_trend</td><td class="num">2</td><td class="num">50%</td><td class="num pos">+$53.31</td><td class="num">57 min</td></tr>
+            <tr><td>sr_bounce</td><td class="num">2</td><td class="num">50%</td><td class="num pos">+$7.51</td><td class="num">151 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <p style="font-weight:600;margin-bottom:8px;font-size:0.85rem">By symbol</p>
+        <table>
+          <thead><tr><th>Symbol</th><th class="num">Trades</th><th class="num">Win%</th><th class="num">Net PnL</th><th class="num">Avg hold</th></tr></thead>
+          <tbody>
+            <tr><td>XAUUSDm</td><td class="num">4</td><td class="num">50%</td><td class="num pos">+$60.82</td><td class="num">104 min</td></tr>
+            <tr><td>EURUSDm</td><td class="num">0</td><td class="num">—</td><td class="num">$0.00</td><td class="num">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="funnel">
+      <div class="card-header" style="border:none;padding:0 0 8px">Signal funnel <span class="meta">Jul 4 – Jul 11</span></div>
+      <div class="funnel-stats">HOLD 772 · Signals 18 · Approved 4 · Vetoed 14</div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:6px">Top veto reasons</p>
+      <div class="veto-bar">
+        <div class="veto-seg" style="width:42.9%"></div>
+        <div class="veto-seg" style="width:42.9%"></div>
+        <div class="veto-seg" style="width:14.2%"></div>
+      </div>
+      <div class="veto-legend">
+        <span>duplicate_symbol (6)</span>
+        <span>outside_session (6)</span>
+        <span>usd_correlation_cap (2)</span>
+      </div>
+    </div>
+
+    <h3>Closed trades</h3>
+    <div class="card" style="margin-bottom:24px">
+      <table>
+        <thead>
+          <tr>
+            <th>Closed</th><th>Symbol</th><th>Strategy</th><th>Regime</th>
+            <th>Result</th><th class="num">PnL</th><th>Exit</th><th class="num">Hold (min)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="loss"><td>Jul 10 20:53</td><td>XAUUSDm</td><td>sr_bounce</td><td>RANGING</td><td>Loss</td><td class="num neg">−$74.44</td><td>SL</td><td class="num">293</td></tr>
+          <tr class="win"><td>Jul 10 12:23</td><td>XAUUSDm</td><td>sr_bounce</td><td>RANGING</td><td>Win</td><td class="num pos">+$81.95</td><td>TP</td><td class="num">8</td></tr>
+          <tr class="loss"><td>Jul 10 09:57</td><td>XAUUSDm</td><td>ema_trend</td><td>TRENDING</td><td>Loss</td><td class="num neg">−$30.65</td><td>SL</td><td class="num">32</td></tr>
+          <tr class="win"><td>Jul 10 08:26</td><td>XAUUSDm</td><td>ema_trend</td><td>TRENDING</td><td>Win</td><td class="num pos">+$83.96</td><td>TP</td><td class="num">81</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section class="footer-grid">
+      <div class="card">
+        <div class="card-header">Reconciliation</div>
+        <div class="card-body">
+          <p><span class="pos">2 OK days</span> · <span class="neg">1 drift day</span></p>
+          <p class="footer-note">Jul 11 drift was a false positive (window mismatch). Fix planned.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">Soak gates <span class="meta">All-time</span></div>
+        <div class="card-body">
+          <p style="color:var(--amber);font-size:1.2rem;font-weight:600;font-family:var(--mono)">3/6</p>
+          <p class="footer-note">Need 26 more trades, 7d clean reconciliation</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">Live status</div>
+        <div class="card-body">
+          <div class="status-row"><span class="k">Halt:</span><span>engaged (reconciliation_drift)</span></div>
+          <div class="status-row"><span class="k">MT5:</span><span class="pos">healthy</span></div>
+          <div class="status-row"><span class="k">Tick age:</span><span>weekend quiet</span></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="mockup-tag">Mockup · sample data from Jul 10 demo session · Desk Report page (planned)</p>
+  </main>
+
+  <script>
+    const labels = ["Jul 5", "Jul 6", "Jul 7", "Jul 8", "Jul 9", "Jul 10", "Jul 11"];
+    const dailyPnl = [0, 0, 0, 0, 0, 60.82, 0];
+    const cumulative = [0, 0, 0, 0, 0, 60.82, 60.82];
+    const equity = [10000, 10000, 10000, 10000, 10000, 11060.37, 11060.37];
+    const drawdown = [0, 0, 0, 0, 0, 0.4, 1.84];
+
+    function lineChart(svgId, data, opts = {}) {
+      const svg = document.getElementById(svgId);
+      const w = 400;
+      const h = 180;
+      const pad = { t: 12, r: 12, b: 28, l: 48 };
+      const min = opts.min ?? Math.min(...data);
+      const max = opts.max ?? Math.max(...data);
+      const range = max - min || 1;
+      const x = (i) => pad.l + (i / (data.length - 1)) * (w - pad.l - pad.r);
+      const y = (v) => pad.t + (1 - (v - min) / range) * (h - pad.t - pad.b);
+      const points = data.map((v, i) => `${x(i)},${y(v)}`).join(" ");
+      const area = `${x(0)},${y(min)} ${points} ${x(data.length - 1)},${y(min)}`;
+      let extra = "";
+      if (opts.refLine != null) {
+        const ry = y(opts.refLine);
+        extra += `<line class="ref-line" x1="${pad.l}" y1="${ry}" x2="${w - pad.r}" y2="${ry}"/>`;
+        extra += `<text class="chart-label" x="${w - pad.r - 4}" y="${ry - 4}" text-anchor="end">${opts.refLabel || ""}</text>`;
+      }
+      labels.forEach((lb, i) => {
+        if (i % 2 === 0) {
+          extra += `<text class="chart-label" x="${x(i)}" y="${h - 6}" text-anchor="middle">${lb.replace("Jul ", "J")}</text>`;
+        }
+      });
+      svg.innerHTML = `
+        <line class="chart-grid-line" x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}"/>
+        <line class="chart-grid-line" x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}"/>
+        ${opts.fill ? `<polygon class="chart-area" points="${area}" fill="${opts.color}"/>` : ""}
+        ${extra}
+        <polyline class="chart-line" points="${points}" stroke="${opts.color}"/>
+      `;
+    }
+
+    lineChart("chart-cumulative", cumulative, { color: "#3dd68c", fill: true, min: 0, max: 70 });
+    lineChart("chart-equity", equity, { color: "#63b3ed", min: 9800, max: 11200 });
+    lineChart("chart-drawdown", drawdown, { color: "#f56565", fill: true, min: 0, max: 10, refLine: 8, refLabel: "8% gate" });
+
+    const dailyEl = document.getElementById("chart-daily");
+    const maxBar = Math.max(...dailyPnl.map(Math.abs), 1);
+    dailyPnl.forEach((v, i) => {
+      const col = document.createElement("div");
+      col.className = "bar-col";
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      bar.style.height = `${Math.max(2, (Math.abs(v) / maxBar) * 140)}px`;
+      const lbl = document.createElement("span");
+      lbl.className = "bar-label";
+      lbl.textContent = labels[i].replace("Jul ", "J");
+      col.appendChild(bar);
+      col.appendChild(lbl);
+      dailyEl.appendChild(col);
+    });
+
+    const ranges = {
+      "7d": "Jul 4 – Jul 11, 2026 UTC",
+      "30d": "Jun 11 – Jul 11, 2026 UTC",
+      "90d": "Apr 12 – Jul 11, 2026 UTC",
+    };
+
+    document.querySelectorAll(".pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("range-label").textContent = ranges[btn.dataset.period];
+      });
+    });
+  </script>
+</body>
+</html>
